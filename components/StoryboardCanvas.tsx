@@ -99,9 +99,11 @@ export const StoryboardCanvas = forwardRef<HTMLDivElement, StoryboardCanvasProps
     };
 
     const WelcomeScreen = () => (
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-center bg-[#05070B]/80 rounded-xl border border-dashed border-[#1E293B] p-6 text-center">
-        <div className="w-14 h-14 rounded-2xl bg-[#131B2E] border border-[#2DD4BF]/40 flex items-center justify-center mb-3">
-          <CameraIcon className="w-7 h-7 text-[#2DD4BF]" />
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center bg-[#05070B]/80 rounded-xl border border-dashed border-[#1E293B] p-6 text-center relative overflow-hidden">
+        <div className="relative w-16 h-16 rounded-2xl bg-[#131B2E] border border-[#2DD4BF]/50 flex items-center justify-center mb-3 shadow-lg shadow-[#2DD4BF]/10">
+          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#2DD4BF] animate-ping" />
+          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#2DD4BF]" />
+          <CameraIcon className="w-7 h-7 text-[#2DD4BF] animate-pulse" />
         </div>
         <h3 className="text-xl font-bold text-white mb-1.5">Director&apos;s Lightbox Ready</h3>
         <p className="text-xs sm:text-sm text-[#94A3B8] max-w-md">

@@ -107,22 +107,6 @@ export const EcosystemHudShell: FC<EcosystemHudShellProps> = ({
             </svg>
             <span className="hidden sm:inline">{isFullscreen ? 'Window' : 'Fullscreen'}</span>
           </button>
-
-          {isEmbedded && (
-            <button
-              type="button"
-              onClick={() => window.parent.postMessage({ type: 'PORTFOLIO_EXIT_GAME' }, '*')}
-              data-guide="Exit this live app and return to the AI Projects Lab in the portfolio."
-              data-guide-key="[F10]"
-              className="min-h-[34px] px-2.5 rounded-lg border border-rose-500/50 bg-rose-950/50 hover:bg-rose-500/20 text-xs font-bold font-mono text-rose-200 inline-flex items-center gap-1 transition"
-            >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 stroke-current fill-none shrink-0" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-              <span>EXIT [F10]</span>
-            </button>
-          )}
         </div>
       </header>
 

@@ -157,26 +157,33 @@ export const InputPanel: React.FC<InputPanelProps> = ({
         </span>
         <h2 className="text-sm font-bold text-white mb-2">2. Visual Treatment</h2>
         <div className="grid grid-cols-2 gap-2">
-          {(['Cinematic', 'Film Noir', 'Technicolor', 'Indie / Gritty'] as VisualStyle[]).map(
-            (style) => {
-              const selected = visualStyle === style;
-              return (
-                <button
-                  key={style}
-                  type="button"
-                  onClick={() => onChangeVisualStyle(style)}
-                  data-guide={`Apply the ${style} camera lighting and color mood to all generated storyboard frames.`}
-                  className={`px-2.5 py-2 rounded-lg text-xs font-semibold border transition-all ${
-                    selected
-                      ? 'bg-[#2DD4BF]/15 border-[#2DD4BF] text-[#2DD4BF] shadow-sm'
-                      : 'bg-[#131B2E] border-[#1E293B] text-[#CBD5E1] hover:border-[#334155]'
-                  }`}
-                >
-                  {style}
-                </button>
-              );
-            }
-          )}
+          {([
+            { style: 'Cinematic' as VisualStyle, bar: 'from-teal-400 via-cyan-400 to-sky-500' },
+            { style: 'Film Noir' as VisualStyle, bar: 'from-slate-100 via-slate-500 to-slate-900' },
+            { style: 'Technicolor' as VisualStyle, bar: 'from-rose-400 via-amber-400 to-emerald-400' },
+            { style: 'Indie / Gritty' as VisualStyle, bar: 'from-amber-500 via-stone-400 to-emerald-700' },
+          ]).map(({ style, bar }) => {
+            const selected = visualStyle === style;
+            return (
+              <button
+                key={style}
+                type="button"
+                onClick={() => onChangeVisualStyle(style)}
+                data-guide={`Apply the ${style} camera lighting and color mood to all generated storyboard frames.`}
+                className={`group px-2.5 py-2 rounded-lg text-xs font-semibold border transition-all text-left flex flex-col gap-1.5 hover:-translate-y-0.5 ${
+                  selected
+                    ? 'bg-[#2DD4BF]/15 border-[#2DD4BF] text-[#2DD4BF] shadow-sm shadow-[#2DD4BF]/15'
+                    : 'bg-[#131B2E] border-[#1E293B] text-[#CBD5E1] hover:border-[#2DD4BF]/50'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span>{style}</span>
+                  {selected && <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse" />}
+                </div>
+                <span className={`h-1 w-full rounded-full bg-gradient-to-r ${bar} opacity-75 group-hover:opacity-100 transition-opacity`} />
+              </button>
+            );
+          })}
         </div>
       </div>
 

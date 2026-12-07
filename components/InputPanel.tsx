@@ -64,38 +64,40 @@ export const InputPanel: React.FC<InputPanelProps> = ({
   };
 
   return (
-    <div className="bg-[#111827] border border-[#263248] p-5 rounded-xl shadow-xl space-y-5 lg:sticky lg:top-20">
-      <div className="flex items-center justify-between gap-2">
+    <div className="h-full min-h-0 bg-[#090D16] border border-[#1E293B] p-4 rounded-xl flex flex-col justify-between gap-3 overflow-hidden">
+      <div className="flex items-center justify-between gap-2 shrink-0">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2DD4BF]">
             Director&apos;s Script Deck
           </span>
-          <h2 className="text-lg font-bold text-slate-50">1. Script &amp; Scene Beats</h2>
+          <h2 className="text-base font-bold text-white">1. Script &amp; Scene Beats</h2>
         </div>
         {inboundSourceLabel ? (
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/40">
             Synced: {inboundSourceLabel}
           </span>
         ) : null}
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5 shrink-0">
         {QUICK_SAMPLES.map((sample) => (
           <button
             key={sample.label}
             type="button"
             onClick={() => onChangeScript(sample.script)}
-            className="px-2.5 py-1 text-xs font-semibold rounded-md bg-[#1A2333] border border-[#263248] text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300 transition-colors"
+            data-guide={`Load the "${sample.label}" sample script into the editor so you can test storyboard generation immediately.`}
+            className="px-2.5 py-1 text-xs font-semibold rounded-md bg-[#131B2E] border border-[#1E293B] text-[#CBD5E1] hover:border-[#2DD4BF]/60 hover:text-[#2DD4BF] transition-colors"
           >
             Load: {sample.label}
           </button>
         ))}
       </div>
 
-      <div className="space-y-3">
+      <div className="flex-1 min-h-0 flex flex-col gap-2">
         <textarea
           aria-label="Storyboard Script Input"
-          className="w-full h-56 p-3.5 bg-[#090D16] border border-[#263248] rounded-lg text-slate-100 placeholder-slate-500 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 transition-colors"
+          data-guide="Type or paste scene headings and dialogue beats here before generating visual frames."
+          className="flex-1 min-h-[100px] w-full p-3 bg-[#05070B] border border-[#1E293B] rounded-lg text-[#F8FAFC] placeholder-[#64748B] text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:border-[#2DD4BF] transition-colors resize-none"
           placeholder="Paste your script, scene headings (INT./EXT.), or speaker beats..."
           value={script}
           onChange={(e) => onChangeScript(e.target.value)}
@@ -103,9 +105,10 @@ export const InputPanel: React.FC<InputPanelProps> = ({
         <div className="grid grid-cols-2 gap-2.5">
           <label
             htmlFor="file-upload"
-            className="text-center px-3 py-2 bg-[#1A2333] border border-[#263248] text-slate-200 text-xs font-semibold rounded-lg hover:border-cyan-400/60 transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+            data-guide="Import a .txt, .fountain, or .md script file from your computer into the editor."
+            className="text-center px-3 py-2 bg-[#131B2E] border border-[#1E293B] text-[#CBD5E1] text-xs font-semibold rounded-lg hover:border-[#2DD4BF]/60 hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
           >
-            <UploadIcon className="w-4 h-4 text-cyan-400" />
+            <UploadIcon className="w-4 h-4 text-[#2DD4BF]" />
             <span>Upload Script</span>
           </label>
           <input
@@ -120,6 +123,11 @@ export const InputPanel: React.FC<InputPanelProps> = ({
             type="button"
             onClick={isListening ? stopListening : startListening}
             disabled={!isSupported}
+            data-guide={
+              isListening
+                ? 'Stop recording speech-to-text dictation into the script box.'
+                : 'Dictate scene lines directly into the script box using your microphone.'
+            }
             title={
               !isSupported
                 ? 'Speech recognition is not supported in this browser'
@@ -130,25 +138,25 @@ export const InputPanel: React.FC<InputPanelProps> = ({
             className={`px-3 py-2 text-xs font-semibold rounded-lg border transition-colors flex items-center justify-center gap-1.5 ${
               isListening
                 ? 'bg-rose-500/20 border-rose-400 text-rose-200'
-                : 'bg-[#1A2333] border-[#263248] text-slate-200 hover:border-amber-400/60'
+                : 'bg-[#131B2E] border-[#1E293B] text-[#CBD5E1] hover:border-[#2DD4BF]/60'
             } disabled:opacity-45 disabled:cursor-not-allowed`}
           >
             {isListening ? (
               <StopIcon className="w-4 h-4" />
             ) : (
-              <MicIcon className="w-4 h-4 text-amber-400" />
+              <MicIcon className="w-4 h-4 text-[#2DD4BF]" />
             )}
             <span>{isListening ? 'Stop Mic' : 'Voice Input'}</span>
           </button>
         </div>
       </div>
 
-      <div>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+      <div className="shrink-0">
+        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2DD4BF]">
           Lighting &amp; Lens Look
         </span>
-        <h2 className="text-base font-bold text-slate-50 mb-2.5">2. Visual Treatment</h2>
-        <div className="grid grid-cols-2 gap-2.5">
+        <h2 className="text-sm font-bold text-white mb-2">2. Visual Treatment</h2>
+        <div className="grid grid-cols-2 gap-2">
           {(['Cinematic', 'Film Noir', 'Technicolor', 'Indie / Gritty'] as VisualStyle[]).map(
             (style) => {
               const selected = visualStyle === style;
@@ -157,10 +165,11 @@ export const InputPanel: React.FC<InputPanelProps> = ({
                   key={style}
                   type="button"
                   onClick={() => onChangeVisualStyle(style)}
-                  className={`px-3 py-2.5 rounded-lg text-xs font-semibold border transition-all ${
+                  data-guide={`Apply the ${style} camera lighting and color mood to all generated storyboard frames.`}
+                  className={`px-2.5 py-2 rounded-lg text-xs font-semibold border transition-all ${
                     selected
-                      ? 'bg-amber-500/15 border-amber-400 text-amber-300 shadow-sm'
-                      : 'bg-[#1A2333] border-[#263248] text-slate-300 hover:border-slate-500'
+                      ? 'bg-[#2DD4BF]/15 border-[#2DD4BF] text-[#2DD4BF] shadow-sm'
+                      : 'bg-[#131B2E] border-[#1E293B] text-[#CBD5E1] hover:border-[#334155]'
                   }`}
                 >
                   {style}
@@ -176,9 +185,10 @@ export const InputPanel: React.FC<InputPanelProps> = ({
         onClick={() => onGenerate(script, visualStyle)}
         disabled={isLoading || !script.trim()}
         data-testid="storyboard-generate-btn"
-        className="w-full flex items-center justify-center gap-2.5 py-3.5 bg-amber-500 hover:bg-amber-400 text-[#090D16] font-bold text-sm sm:text-base rounded-lg shadow-lg shadow-amber-500/20 transition-all disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-cyan-400"
+        data-guide="Analyze your script scenes and render 16:9 storyboard frames into the Lightbox on the right."
+        className="shrink-0 w-full flex items-center justify-center gap-2 py-2.5 bg-[#2DD4BF] hover:bg-[#5EEAD4] text-[#05070B] font-extrabold text-sm rounded-lg shadow-lg shadow-[#2DD4BF]/15 transition-all disabled:bg-[#1E293B] disabled:text-[#64748B] disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#2DD4BF]"
       >
-        <GenerateIcon className="w-5 h-5" />
+        <GenerateIcon className="w-4 h-4" />
         <span>{isLoading ? 'Rendering Lightbox...' : 'Generate Storyboard'}</span>
       </button>
     </div>

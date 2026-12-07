@@ -72,6 +72,15 @@ export const CharacterDatabase: React.FC = () => {
     setCharacters((prev) => prev.filter((char) => char.id !== id));
   };
 
+  const [castPage, setCastPage] = useState(0);
+  const CAST_PER_PAGE = 2;
+  const totalCastPages = Math.max(1, Math.ceil(characters.length / CAST_PER_PAGE));
+  const safeCastPage = Math.min(castPage, totalCastPages - 1);
+  const visibleCharacters = characters.slice(
+    safeCastPage * CAST_PER_PAGE,
+    safeCastPage * CAST_PER_PAGE + CAST_PER_PAGE
+  );
+
   const handleUpdateCharacter = (updatedCharacter: CharacterProfile) => {
     setCharacters((prev) =>
       prev.map((char) => (char.id === updatedCharacter.id ? updatedCharacter : char))
@@ -79,25 +88,26 @@ export const CharacterDatabase: React.FC = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-1">
+    <div className="h-full min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-4 overflow-hidden">
+      <div className="lg:col-span-1 h-full min-h-0 overflow-hidden">
         <form
           onSubmit={handleAddCharacter}
-          className="bg-[#111827] border border-[#263248] p-5 rounded-xl shadow-xl space-y-4 lg:sticky lg:top-20"
+          className="h-full min-h-0 bg-[#090D16] border border-[#1E293B] p-4 rounded-xl flex flex-col justify-between gap-2.5 overflow-hidden"
         >
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+          <div className="shrink-0">
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2DD4BF]">
               Continuity Registry
             </span>
-            <h2 className="text-xl font-bold text-slate-50">Add Character</h2>
+            <h2 className="text-lg font-bold text-white">Add Character</h2>
           </div>
 
-          <div className="space-y-3">
+          <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
             <label
               htmlFor="char-image-upload"
-              className="w-full text-center px-3 py-2.5 bg-[#1A2333] border border-[#263248] text-slate-200 text-xs font-semibold rounded-lg hover:border-cyan-400/60 transition-colors cursor-pointer flex items-center justify-center gap-2"
+              data-guide="Upload a reference portrait image to lock this character's appearance across scenes."
+              className="w-full text-center px-3 py-2 bg-[#131B2E] border border-[#1E293B] text-[#CBD5E1] text-xs font-semibold rounded-lg hover:border-[#2DD4BF]/60 transition-colors cursor-pointer flex items-center justify-center gap-2 shrink-0"
             >
-              <UploadIcon className="w-4 h-4 text-cyan-400" />
+              <UploadIcon className="w-4 h-4 text-[#2DD4BF]" />
               <span>{newImage ? 'Change Reference Portrait' : 'Upload Reference Image'}</span>
             </label>
             <input
@@ -107,73 +117,93 @@ export const CharacterDatabase: React.FC = () => {
               accept="image/*"
               onChange={handleImageUpload}
             />
-            {newImage && (
-              <img
-                src={newImage}
-                alt="Preview"
-                className="rounded-lg w-full object-cover aspect-video border border-[#263248]"
-              />
-            )}
 
             <input
               type="text"
               placeholder="Character Name*"
+              data-guide="Enter the character or presenter name used in your script."
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="w-full p-2.5 bg-[#090D16] border border-[#263248] rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400"
+              className="w-full px-3 py-2 bg-[#05070B] border border-[#1E293B] rounded-lg text-xs sm:text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:ring-1 focus:ring-[#2DD4BF]"
               required
             />
 
             <textarea
               placeholder="Visual & Wardrobe Continuity Notes*"
+              data-guide="Describe signature clothing, hair, props, and visual details to preserve across shots."
               value={newDescription}
               onChange={(e) => setNewDescription(e.target.value)}
-              className="w-full h-20 p-2.5 bg-[#090D16] border border-[#263248] rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400"
+              className="flex-1 min-h-[56px] w-full p-2.5 bg-[#05070B] border border-[#1E293B] rounded-lg text-xs sm:text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:ring-1 focus:ring-[#2DD4BF] resize-none"
               required
             />
 
-            <textarea
+            <input
+              type="text"
               placeholder="Character Arc / Goal (Optional)"
+              data-guide="Optional: summarize this character's narrative goal or emotional arc."
               value={newArc}
               onChange={(e) => setNewArc(e.target.value)}
-              className="w-full h-16 p-2.5 bg-[#090D16] border border-[#263248] rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400"
+              className="w-full px-3 py-2 bg-[#05070B] border border-[#1E293B] rounded-lg text-xs text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:ring-1 focus:ring-[#2DD4BF]"
             />
 
-            <textarea
-              placeholder="Key Relationships (Optional)"
-              value={newRelationships}
-              onChange={(e) => setNewRelationships(e.target.value)}
-              className="w-full h-16 p-2.5 bg-[#090D16] border border-[#263248] rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400"
-            />
-
-            <textarea
+            <input
+              type="text"
               placeholder="Voice / Cadence Notes (Optional)"
+              data-guide="Optional: record vocal tone, pacing, or accent notes for voice-over consistency."
               value={newVoice}
               onChange={(e) => setNewVoice(e.target.value)}
-              className="w-full h-16 p-2.5 bg-[#090D16] border border-[#263248] rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400"
+              className="w-full px-3 py-2 bg-[#05070B] border border-[#1E293B] rounded-lg text-xs text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:ring-1 focus:ring-[#2DD4BF]"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-[#090D16] font-bold text-sm rounded-lg transition-colors"
+            data-guide="Save this character profile into your local Cast Continuity Library."
+            className="shrink-0 w-full py-2.5 bg-[#2DD4BF] hover:bg-[#5EEAD4] text-[#05070B] font-extrabold text-sm rounded-lg transition-colors"
           >
             Save Character to Cast
           </button>
         </form>
       </div>
 
-      <div className="lg:col-span-2">
-        <div className="bg-[#111827] border border-[#263248] p-6 rounded-xl shadow-xl min-h-[65vh]">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-xl font-bold text-slate-50">Cast Continuity Library</h2>
-            <span className="text-xs font-semibold text-cyan-300">
-              {characters.length} Profiles
-            </span>
+      <div className="lg:col-span-2 h-full min-h-0 overflow-hidden">
+        <div className="h-full min-h-0 bg-[#090D16] border border-[#1E293B] p-4 rounded-xl flex flex-col gap-3 overflow-hidden">
+          <div className="flex items-center justify-between gap-2 shrink-0">
+            <div>
+              <h2 className="text-lg font-bold text-white">Cast Continuity Library</h2>
+              <span className="text-xs font-mono font-semibold text-[#2DD4BF]">
+                {characters.length} Profiles
+              </span>
+            </div>
+            {totalCastPages > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={safeCastPage <= 0}
+                  onClick={() => setCastPage((p) => Math.max(0, p - 1))}
+                  data-guide="Show the previous page of saved character profiles."
+                  className="px-2.5 py-1 rounded-lg bg-[#131B2E] border border-[#1E293B] text-xs font-bold text-[#CBD5E1] disabled:opacity-40 hover:enabled:border-[#2DD4BF]"
+                >
+                  &lt; Prev
+                </button>
+                <span className="text-xs font-mono text-[#94A3B8]">
+                  {safeCastPage + 1} / {totalCastPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safeCastPage >= totalCastPages - 1}
+                  onClick={() => setCastPage((p) => Math.min(totalCastPages - 1, p + 1))}
+                  data-guide="Show the next page of saved character profiles."
+                  className="px-2.5 py-1 rounded-lg bg-[#131B2E] border border-[#1E293B] text-xs font-bold text-[#CBD5E1] disabled:opacity-40 hover:enabled:border-[#2DD4BF]"
+                >
+                  Next &gt;
+                </button>
+              </div>
+            )}
           </div>
           {characters.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {characters.map((char) => (
+            <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-3 overflow-hidden">
+              {visibleCharacters.map((char) => (
                 <CharacterCard
                   key={char.id}
                   character={char}
@@ -183,10 +213,10 @@ export const CharacterDatabase: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center border border-dashed border-[#263248] rounded-xl p-8 text-center min-h-[45vh]">
-              <UserGroupIcon className="w-16 h-16 text-slate-500 mb-4" />
-              <h3 className="text-xl font-bold text-slate-50 mb-1">Cast Library Empty</h3>
-              <p className="text-sm text-slate-400 max-w-md">
+            <div className="flex-1 min-h-0 flex flex-col items-center justify-center border border-dashed border-[#1E293B] rounded-xl p-6 text-center">
+              <UserGroupIcon className="w-12 h-12 text-[#64748B] mb-3" />
+              <h3 className="text-lg font-bold text-white mb-1">Cast Library Empty</h3>
+              <p className="text-xs sm:text-sm text-[#94A3B8] max-w-md">
                 Add recurring hosts, presenters, or characters to lock visual and vocal continuity
                 across scenes.
               </p>

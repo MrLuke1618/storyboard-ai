@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo } from 'react';
+import React, { forwardRef, useEffect, useMemo, useState } from 'react';
 import { StoryboardPanelData, SceneNotes } from '../types';
 import { StoryboardPanel } from './StoryboardPanel';
 import { Loader } from './Loader';
@@ -50,6 +50,28 @@ export const StoryboardCanvas = forwardRef<HTMLDivElement, StoryboardCanvasProps
       return groupedScenes;
     }, [panels]);
 
+    const sceneEntries = useMemo(() => Object.entries(scenes), [scenes]);
+    const [sceneIdx, setSceneIdx] = useState(0);
+    const [shotPage, setShotPage] = useState(0);
+
+    useEffect(() => {
+      if (sceneIdx >= sceneEntries.length && sceneEntries.length > 0) {
+        setSceneIdx(sceneEntries.length - 1);
+      }
+      setShotPage(0);
+    }, [sceneEntries.length, sceneIdx]);
+
+    const activeSceneEntry = sceneEntries[sceneIdx] || null;
+    const activeSceneNumber = activeSceneEntry ? Number(activeSceneEntry[0]) : 1;
+    const activeScenePanels = activeSceneEntry ? (activeSceneEntry[1] as StoryboardPanelData[]) : [];
+    const SHOTS_PER_PAGE = 2;
+    const totalShotPages = Math.max(1, Math.ceil(activeScenePanels.length / SHOTS_PER_PAGE));
+    const safeShotPage = Math.min(shotPage, totalShotPages - 1);
+    const visiblePanels = activeScenePanels.slice(
+      safeShotPage * SHOTS_PER_PAGE,
+      safeShotPage * SHOTS_PER_PAGE + SHOTS_PER_PAGE
+    );
+
     const totalRuntime = useMemo(
       () => panels.reduce((sum, p) => sum + (p.duration || 5), 0),
       [panels]
@@ -77,45 +99,46 @@ export const StoryboardCanvas = forwardRef<HTMLDivElement, StoryboardCanvasProps
     };
 
     const WelcomeScreen = () => (
-      <div className="flex flex-col items-center justify-center min-h-[380px] bg-[#090D16]/70 rounded-xl border border-dashed border-[#263248] p-8 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-[#1A2333] border border-amber-500/40 flex items-center justify-center mb-4">
-          <CameraIcon className="w-8 h-8 text-amber-400" />
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-center bg-[#05070B]/80 rounded-xl border border-dashed border-[#1E293B] p-6 text-center">
+        <div className="w-14 h-14 rounded-2xl bg-[#131B2E] border border-[#2DD4BF]/40 flex items-center justify-center mb-3">
+          <CameraIcon className="w-7 h-7 text-[#2DD4BF]" />
         </div>
-        <h3 className="text-2xl font-bold text-slate-50 mb-2">Director&apos;s Lightbox Ready</h3>
-        <p className="text-sm text-slate-400 max-w-md">
+        <h3 className="text-xl font-bold text-white mb-1.5">Director&apos;s Lightbox Ready</h3>
+        <p className="text-xs sm:text-sm text-[#94A3B8] max-w-md">
           Enter or load a script on the left, pick a visual look, and click{' '}
-          <span className="text-amber-400 font-semibold">Generate Storyboard</span> to render your
+          <span className="text-[#2DD4BF] font-semibold">Generate Storyboard</span> to render your
           cinematic shot rail.
         </p>
       </div>
     );
 
     const controlButtonStyle =
-      'p-2 text-slate-300 bg-[#1A2333] border border-[#263248] rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:enabled:text-amber-300 hover:enabled:border-amber-400/50';
+      'p-2 text-[#CBD5E1] bg-[#131B2E] border border-[#1E293B] rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:enabled:text-[#2DD4BF] hover:enabled:border-[#2DD4BF]/50';
 
     return (
-      <div className="bg-[#111827] border border-[#263248] p-5 sm:p-6 rounded-xl shadow-xl min-h-[70vh] flex flex-col space-y-5">
-        <div className="flex flex-wrap justify-between items-center gap-3 border-b border-[#263248] pb-4">
+      <div className="h-full min-h-0 bg-[#090D16] border border-[#1E293B] p-4 rounded-xl flex flex-col gap-3 overflow-hidden">
+        <div className="flex flex-wrap justify-between items-center gap-2 border-b border-[#1E293B] pb-3 shrink-0">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2DD4BF]">
               Shot Rail &amp; Continuity Lightbox
             </span>
-            <h2 className="text-xl font-bold text-slate-50">Active Storyboard</h2>
+            <h2 className="text-lg font-bold text-white">Active Storyboard</h2>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-1 rounded-md bg-[#090D16] border border-[#263248] text-xs font-semibold text-slate-200">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="px-2.5 py-1 rounded-md bg-[#05070B] border border-[#1E293B] text-xs font-semibold text-[#CBD5E1]">
               {Object.keys(scenes).length} Scenes
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-[#090D16] border border-[#263248] text-xs font-semibold text-cyan-300">
+            <span className="px-2.5 py-1 rounded-md bg-[#05070B] border border-[#1E293B] text-xs font-semibold text-[#2DD4BF]">
               {panels.length} Shots
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-[#090D16] border border-[#263248] text-xs font-semibold text-amber-300">
-              {totalRuntime}s Est. Runtime
+            <span className="px-2.5 py-1 rounded-md bg-[#05070B] border border-[#1E293B] text-xs font-semibold text-[#CBD5E1]">
+              {totalRuntime}s Runtime
             </span>
             <button
               type="button"
               onClick={onUndo}
               disabled={!canUndo}
+              data-guide="Undo the most recent storyboard reorder, edit, or note change."
               className={controlButtonStyle}
               title="Undo"
               aria-label="Undo"
@@ -126,6 +149,7 @@ export const StoryboardCanvas = forwardRef<HTMLDivElement, StoryboardCanvasProps
               type="button"
               onClick={onRedo}
               disabled={!canRedo}
+              data-guide="Redo the previously undone storyboard change."
               className={controlButtonStyle}
               title="Redo"
               aria-label="Redo"
@@ -136,75 +160,101 @@ export const StoryboardCanvas = forwardRef<HTMLDivElement, StoryboardCanvasProps
         </div>
 
         {statusBanner ? (
-          <div className="px-3.5 py-2.5 rounded-lg bg-cyan-500/10 border border-cyan-400/40 text-xs font-medium text-cyan-200">
+          <div className="px-3 py-2 rounded-lg bg-[#2DD4BF]/10 border border-[#2DD4BF]/40 text-xs font-medium text-[#2DD4BF] shrink-0">
             {statusBanner}
           </div>
         ) : null}
 
-        {panels.length > 0 ? (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            {panels.map((p) => (
-              <a
-                key={p.id}
-                href={`#${p.id}`}
-                className="flex-shrink-0 px-2.5 py-1.5 rounded-lg bg-[#090D16] border border-[#263248] hover:border-amber-400 text-[11px] font-semibold text-slate-200 transition-colors"
-              >
-                <span className="text-amber-400">
-                  S{p.scene}.{p.shot}
-                </span>{' '}
-                · {p.shotType}
-              </a>
-            ))}
-          </div>
-        ) : null}
-
-        <div ref={ref} className="flex-grow space-y-10">
+        <div ref={ref} className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
           {isLoading && <Loader message={loadingMessage} />}
           {error && (
-            <div className="text-rose-200 bg-rose-500/15 border border-rose-400/50 p-4 rounded-lg text-sm">
+            <div className="text-rose-200 bg-rose-500/15 border border-rose-400/50 p-3 rounded-lg text-sm shrink-0">
               {error}
             </div>
           )}
           {!isLoading && !error && panels.length === 0 && <WelcomeScreen />}
-          {!isLoading &&
-            !error &&
-            panels.length > 0 &&
-            Object.entries(scenes).map(([sceneNumber, scenePanels]) => (
-              <div
-                key={sceneNumber}
-                className="space-y-5 scene-container"
-                data-scene-number={sceneNumber}
-                onDrop={(e) => handleSceneDrop(e, Number(sceneNumber))}
-                onDragOver={handleDragOver}
-              >
-                <div className="border-b border-[#263248] pb-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-lg font-bold text-amber-400">Scene {sceneNumber}</h3>
-                    <span className="text-xs text-slate-400">
-                      {(scenePanels as StoryboardPanelData[]).length} shots
-                    </span>
-                  </div>
-                  <textarea
-                    value={sceneNotes[Number(sceneNumber)] || ''}
-                    onChange={(e) => onUpdateSceneNotes(Number(sceneNumber), e.target.value)}
-                    placeholder="Director scene notes (location, lighting motivation, camera rig)..."
-                    className="w-full mt-2 p-2.5 bg-[#090D16] border border-[#263248] rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400 text-xs"
-                    rows={2}
-                  />
+          {!isLoading && !error && panels.length > 0 && activeSceneEntry && (
+            <div
+              className="flex-1 min-h-0 flex flex-col gap-3 scene-container overflow-hidden"
+              data-scene-number={activeSceneNumber}
+              onDrop={(e) => handleSceneDrop(e, activeSceneNumber)}
+              onDragOver={handleDragOver}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={sceneIdx <= 0}
+                    onClick={() => setSceneIdx((i) => Math.max(0, i - 1))}
+                    data-guide="Jump to the previous scene in your storyboard."
+                    className="px-2.5 py-1 rounded-lg bg-[#131B2E] border border-[#1E293B] text-xs font-bold text-[#CBD5E1] disabled:opacity-40 hover:enabled:border-[#2DD4BF]"
+                  >
+                    &lt; Prev Scene
+                  </button>
+                  <span className="text-sm font-bold text-[#2DD4BF] font-mono">
+                    Scene {activeSceneNumber} ({sceneIdx + 1} / {sceneEntries.length})
+                  </span>
+                  <button
+                    type="button"
+                    disabled={sceneIdx >= sceneEntries.length - 1}
+                    onClick={() => setSceneIdx((i) => Math.min(sceneEntries.length - 1, i + 1))}
+                    data-guide="Jump to the next scene in your storyboard."
+                    className="px-2.5 py-1 rounded-lg bg-[#131B2E] border border-[#1E293B] text-xs font-bold text-[#CBD5E1] disabled:opacity-40 hover:enabled:border-[#2DD4BF]"
+                  >
+                    Next Scene &gt;
+                  </button>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 scene-panels">
-                  {(scenePanels as StoryboardPanelData[]).map((panel) => (
-                    <div
-                      key={panel.id}
-                      onDrop={(e) => handleDrop(e, panel)}
-                      onDragOver={handleDragOver}
+
+                {totalShotPages > 1 && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={safeShotPage <= 0}
+                      onClick={() => setShotPage((p) => Math.max(0, p - 1))}
+                      data-guide="Show the previous pair of shot cards in this scene."
+                      className="px-2.5 py-1 rounded-lg bg-[#131B2E] border border-[#1E293B] text-xs font-bold text-[#CBD5E1] disabled:opacity-40 hover:enabled:border-[#2DD4BF]"
                     >
-                      <StoryboardPanel panel={panel} onUpdate={onUpdatePanel} />
-                    </div>
-                  ))}
-                </div>
+                      &lt; Shots
+                    </button>
+                    <span className="text-xs font-mono text-[#94A3B8]">
+                      Page {safeShotPage + 1} / {totalShotPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={safeShotPage >= totalShotPages - 1}
+                      onClick={() => setShotPage((p) => Math.min(totalShotPages - 1, p + 1))}
+                      data-guide="Show the next pair of shot cards in this scene."
+                      className="px-2.5 py-1 rounded-lg bg-[#131B2E] border border-[#1E293B] text-xs font-bold text-[#CBD5E1] disabled:opacity-40 hover:enabled:border-[#2DD4BF]"
+                    >
+                      Shots &gt;
+                    </button>
+                  </div>
+                )}
               </div>
-            ))}
+
+              <input
+                type="text"
+                value={sceneNotes[activeSceneNumber] || ''}
+                onChange={(e) => onUpdateSceneNotes(activeSceneNumber, e.target.value)}
+                data-guide="Record location, lighting motivation, or camera rig notes for this scene."
+                placeholder="Director scene notes (location, lighting motivation, camera rig)..."
+                className="w-full px-3 py-2 bg-[#05070B] border border-[#1E293B] rounded-lg text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:ring-1 focus:ring-[#2DD4BF] text-xs shrink-0"
+              />
+
+              <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-3 scene-panels overflow-hidden">
+                {visiblePanels.map((panel) => (
+                  <div
+                    key={panel.id}
+                    className="h-full min-h-0 overflow-hidden"
+                    onDrop={(e) => handleDrop(e, panel)}
+                    onDragOver={handleDragOver}
+                  >
+                    <StoryboardPanel panel={panel} onUpdate={onUpdatePanel} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );

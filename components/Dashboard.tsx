@@ -12,11 +12,11 @@ const StatCard: React.FC<{ label: string; value: number; icon: React.ReactNode }
   value,
   icon,
 }) => (
-  <div className="bg-[#111827] border border-[#263248] p-5 rounded-xl flex items-center gap-4">
-    <div className="bg-amber-500/15 border border-amber-500/40 p-3 rounded-xl">{icon}</div>
-    <div>
-      <p className="text-slate-400 text-xs uppercase tracking-wider font-semibold">{label}</p>
-      <p className="text-2xl font-bold text-slate-50">{value}</p>
+  <div className="bg-[#090D16] border border-[#1E293B] p-3.5 sm:p-4 rounded-xl flex items-center gap-3.5">
+    <div className="bg-[#2DD4BF]/10 border border-[#2DD4BF]/30 p-2.5 rounded-xl shrink-0">{icon}</div>
+    <div className="min-w-0">
+      <p className="text-[#94A3B8] text-[11px] uppercase tracking-wider font-mono font-bold truncate">{label}</p>
+      <p className="text-xl sm:text-2xl font-extrabold text-white">{value}</p>
     </div>
   </div>
 );
@@ -25,25 +25,27 @@ const ActionCard: React.FC<{
   title: string;
   description: string;
   badge: string;
+  guide: string;
   icon: React.ReactNode;
   onClick: () => void;
-}> = ({ title, description, badge, icon, onClick }) => (
+}> = ({ title, description, badge, guide, icon, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="bg-[#111827] p-6 rounded-xl text-left w-full h-full hover:bg-[#1A2333] border border-[#263248] hover:border-amber-400/70 transition-all duration-200 flex flex-col justify-between gap-4"
+    data-guide={guide}
+    className="bg-[#090D16] p-4 sm:p-5 rounded-xl text-left w-full h-full hover:bg-[#131B2E] border border-[#1E293B] hover:border-[#2DD4BF]/70 transition-all duration-200 flex flex-col justify-between gap-3"
   >
     <div>
-      <div className="flex items-center justify-between gap-3 mb-3">
-        <div className="text-amber-400">{icon}</div>
-        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <div className="text-[#2DD4BF]">{icon}</div>
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/35">
           {badge}
         </span>
       </div>
-      <h3 className="text-lg font-bold text-slate-50 mb-1.5">{title}</h3>
-      <p className="text-sm text-slate-300 leading-relaxed">{description}</p>
+      <h3 className="text-base sm:text-lg font-bold text-white mb-1">{title}</h3>
+      <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">{description}</p>
     </div>
-    <span className="text-xs font-semibold text-amber-400">Open Module →</span>
+    <span className="text-xs font-bold text-[#2DD4BF]">Open Module →</span>
   </button>
 );
 
@@ -67,16 +69,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSetView, activeShotsCoun
   }, []);
 
   return (
-    <div className="space-y-8">
-      <div className="bg-[#111827] border border-[#263248] rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+    <div className="h-full min-h-0 flex flex-col justify-between gap-3 overflow-hidden">
+      <div className="bg-[#090D16] border border-[#1E293B] rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2DD4BF]">
             Pipeline A · Step 3 of 5
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-50 mt-1">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
             Director&apos;s Lightbox &amp; Shot Rail
           </h2>
-          <p className="text-sm text-slate-300 mt-1 max-w-2xl">
+          <p className="text-xs sm:text-sm text-[#CBD5E1] mt-1 max-w-2xl">
             Convert video concepts into framed 16:9 shot cards, character continuity sheets, and a
             production shot list ready for AI Audio Studio.
           </p>
@@ -84,51 +86,55 @@ export const Dashboard: React.FC<DashboardProps> = ({ onSetView, activeShotsCoun
         <button
           type="button"
           onClick={() => onSetView('storyboard')}
-          className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#090D16] font-bold text-sm transition-colors"
+          data-guide="Launch the Lightbox Studio to write a script, pick a visual look, and generate storyboard shots."
+          className="px-4 py-2.5 rounded-lg bg-[#2DD4BF] hover:bg-[#5EEAD4] text-[#05070B] font-extrabold text-sm transition-colors shrink-0"
         >
           Open Lightbox Studio →
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-3">
         <ActionCard
           title="Storyboard Lightbox"
           badge="PRIMARY"
+          guide="Open the Lightbox workspace to draft scenes, select lens styling, and render 16:9 shot panels."
           description="Break down scripts into cinematic shot frames, edit framing cues, and drag shots across scenes."
-          icon={<FilmIcon className="w-7 h-7" />}
+          icon={<FilmIcon className="w-6 h-6" />}
           onClick={() => onSetView('storyboard')}
         />
         <ActionCard
           title="Cast & Continuity"
           badge="CASTING"
+          guide="Open the Cast Registry to store character portraits, wardrobe rules, and vocal cadence notes."
           description="Track character visual references, vocal delivery notes, arcs, and continuity tasks."
-          icon={<UserGroupIcon className="w-7 h-7" />}
+          icon={<UserGroupIcon className="w-6 h-6" />}
           onClick={() => onSetView('characterDatabase')}
         />
         <ActionCard
           title="Production Shot List"
           badge="CSV / TABLE"
+          guide="Open the Shot List table to edit shot types and durations inline or export a CSV sheet."
           description="Inline-edit shot types, durations, and action beats, then export to CSV or hand off to audio."
-          icon={<ListBulletIcon className="w-7 h-7" />}
+          icon={<ListBulletIcon className="w-6 h-6" />}
           onClick={() => onSetView('shotList')}
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
         <StatCard
           label="Active Shots in Rail"
           value={activeShotsCount}
-          icon={<FilmIcon className="w-6 h-6 text-amber-400" />}
+          icon={<FilmIcon className="w-5 h-5 text-[#2DD4BF]" />}
         />
         <StatCard
           label="Characters Saved"
           value={characterCount}
-          icon={<UserGroupIcon className="w-6 h-6 text-cyan-400" />}
+          icon={<UserGroupIcon className="w-5 h-5 text-[#2DD4BF]" />}
         />
         <StatCard
           label="Storyboards Generated"
           value={generationCount}
-          icon={<GenerateIcon className="w-6 h-6 text-amber-400" />}
+          icon={<GenerateIcon className="w-5 h-5 text-[#2DD4BF]" />}
         />
       </div>
     </div>

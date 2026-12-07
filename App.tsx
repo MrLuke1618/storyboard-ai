@@ -1,12 +1,12 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { Header } from './components/Header';
 import { InputPanel } from './components/InputPanel';
 import { StoryboardCanvas } from './components/StoryboardCanvas';
-import { Footer } from './components/Footer';
 import { CharacterDatabase } from './components/CharacterDatabase';
 import { Dashboard } from './components/Dashboard';
 import { ShotList } from './components/ShotList';
 import { WelcomeModal } from './components/WelcomeModal';
+import { EcosystemHudShell } from './components/hud/EcosystemHudShell';
+import { FilmIcon } from './components/icons';
 import {
   analyzeScript,
   generateImageForShot,
@@ -641,8 +641,8 @@ ANALYST: Three redirects fixed the leak before sunrise.`;
         return <Dashboard onSetView={setView} activeShotsCount={storyboardPanels.length} />;
       case 'storyboard':
         return (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-4">
+          <div className="h-full min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
+            <div className="lg:col-span-4 h-full min-h-0 overflow-hidden">
               <InputPanel
                 script={scriptInput}
                 onChangeScript={setScriptInput}
@@ -653,7 +653,7 @@ ANALYST: Three redirects fixed the leak before sunrise.`;
                 inboundSourceLabel={inboundSourceLabel}
               />
             </div>
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-8 h-full min-h-0 overflow-hidden">
               <StoryboardCanvas
                 panels={storyboardPanels}
                 isLoading={isLoading}
@@ -702,29 +702,96 @@ ANALYST: Three redirects fixed the leak before sunrise.`;
     }
   };
 
+  const navItems: { id: View; label: string; guide: string }[] = [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      guide: 'Open the studio overview to see your shot count and jump into any production workspace.',
+    },
+    {
+      id: 'storyboard',
+      label: storyboardPanels.length > 0 ? `Lightbox (${storyboardPanels.length})` : 'Lightbox',
+      guide: 'Enter the Director Lightbox to write a script, choose a lens look, and generate storyboard frames.',
+    },
+    {
+      id: 'shotList',
+      label: 'Shot List',
+      guide: 'Inspect and edit your camera shot schedule inline, then export a CSV production sheet.',
+    },
+    {
+      id: 'characterDatabase',
+      label: 'Cast',
+      guide: 'Manage character reference portraits, wardrobe notes, and vocal continuity across scenes.',
+    },
+  ];
+
+  const headerCenter = (
+    <nav className="flex items-center gap-1 rounded-xl border border-[#1E293B] bg-[#05070B] p-1">
+      {navItems.map((item) => {
+        const active = view === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setView(item.id)}
+            data-guide={item.guide}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
+              active
+                ? 'bg-[#2DD4BF]/20 text-[#2DD4BF] border border-[#2DD4BF]/50'
+                : 'text-[#CBD5E1] hover:text-white border border-transparent'
+            }`}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </nav>
+  );
+
+  const headerRight = (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={handleExportPDF}
+        disabled={storyboardPanels.length === 0 || isExporting}
+        data-guide="Render all generated storyboard panels into a downloadable PDF production deck."
+        className="min-h-[34px] px-2.5 rounded-lg border border-[#2DD4BF]/40 bg-[#2DD4BF]/15 hover:bg-[#2DD4BF]/25 text-xs font-bold text-[#2DD4BF] disabled:opacity-40 disabled:cursor-not-allowed transition"
+      >
+        {isExporting ? 'Exporting...' : 'Export PDF'}
+      </button>
+      <button
+        type="button"
+        onClick={() => setShowWelcome(true)}
+        data-guide="Open the Director Guide modal for quick workflow tips and keyboard shortcuts."
+        className="min-h-[34px] px-2.5 rounded-lg border border-[#1E293B] bg-[#05070B] hover:border-[#334155] text-xs font-semibold text-[#CBD5E1] hover:text-white transition"
+      >
+        Guide
+      </button>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100 flex flex-col overflow-x-hidden">
+    <>
       {showWelcome && <WelcomeModal onClose={handleCloseWelcome} />}
-      <EcosystemBar
-        appId="storyboard-ai"
-        pipeline="A"
-        onBuildHandoff={handleBuildHandoff}
-        onApplyHandoff={handleApplyHandoff}
-        onOpenSandbox={openSandbox}
-      />
-      <Header
-        onExportPDF={handleExportPDF}
-        canExport={storyboardPanels.length > 0}
-        isExporting={isExporting}
-        currentView={view}
-        onSetView={setView}
-        onShowHelp={() => setShowWelcome(true)}
-        shotCount={storyboardPanels.length}
-      />
-      <main className="flex-grow w-full max-w-[1600px] mx-auto px-3 sm:px-6 py-5">
+      <EcosystemHudShell
+        title="Storyboard AI"
+        wing="creator-lab"
+        badgeIcon={<FilmIcon className="w-3.5 h-3.5" />}
+        topStrip={
+          <EcosystemBar
+            appId="storyboard-ai"
+            pipeline="A"
+            onBuildHandoff={handleBuildHandoff}
+            onApplyHandoff={handleApplyHandoff}
+            onOpenSandbox={openSandbox}
+          />
+        }
+        headerCenter={headerCenter}
+        headerRight={headerRight}
+        defaultGuide="Hover any tab, button, or control to preview what it does before clicking. Press [P] for Dev Sandbox or [F11] for Fullscreen."
+      >
         {renderView()}
-      </main>
-      <Footer />
+      </EcosystemHudShell>
       <DevSandboxModal
         appId="storyboard-ai"
         pipeline="A"
@@ -735,7 +802,7 @@ ANALYST: Three redirects fixed the leak before sunrise.`;
         onBuildSampleHandoff={() => handleBuildHandoff().payload}
         onInjectHandoff={handleApplyHandoff}
       />
-    </div>
+    </>
   );
 };
 
